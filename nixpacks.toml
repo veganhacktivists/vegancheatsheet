@@ -1,11 +1,15 @@
+# Nixpacks base image plus the PHP binary cache (nix-cache.veganhacktivists.org), so deploys
+# download the overlay's PHP instead of compiling it. See veganhacktivists/nixpkgs-php-overlay.
+buildImage = 'registry.veganhacktivists.org/nixpacks-php:ubuntu-1745885067-1'
+
 [phases.setup]
 nixpkgsArchive = 'fb122f52ed3bc13fb7dcfb217a437e19219a125e'
-nixOverlays = ['...', 'https://github.com/veganhacktivists/nixpkgs-php-overlay/archive/2d9868fbe0b05663b811b3e769e1f21264cd371c.tar.gz']
+nixOverlays = ['...', 'https://github.com/veganhacktivists/nixpkgs-php-overlay/archive/83918a5b80d52191337cdb21df6248285f79a7a1.tar.gz']
 
 [phases.install]
 cmds = [
   'php -v',
-  '''php -r 'if (version_compare(PHP_VERSION, "8.3.37", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " is older than required version\n"); exit(1); }' ''',
+  '''php -r 'if (version_compare(PHP_VERSION, "8.3.38", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " is older than required version\n"); exit(1); }' ''',
   '...',
 ]
 
