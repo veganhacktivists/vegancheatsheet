@@ -50,7 +50,8 @@ check() {
     local path="$1" expected_status="$2" expected_text="${3:-}"
     local response status
     response="$(mktemp)"
-    status="$(curl --silent --include --output "$response" --write-out '%{http_code}' "$base_url$path")"
+    # || true: on a connection error curl prints 000, which fail reports
+    status="$(curl --silent --include --output "$response" --write-out '%{http_code}' "$base_url$path" || true)"
     if [ "$status" != "$expected_status" ]; then
         fail "$path returned $status, expected $expected_status"
     fi
@@ -70,9 +71,9 @@ check /does-not-exist.php 404 'File not found.'
 check /php-fpm.conf 404
 check /.git/config 403
 
-redirect="$(curl --silent --output /dev/null --write-out '%{redirect_url}' --user-agent "$mobile_user_agent" "$base_url/")"
-if [ "$redirect" != "$sheet_url" ]; then
-    fail "a mobile visitor was redirected to '$redirect', expected the spreadsheet"
+redirect="$(curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' --user-agent "$mobile_user_agent" "$base_url/" || true)"
+if [ "$redirect" != "302 $sheet_url" ]; then
+    fail "a mobile visitor got '$redirect', expected '302 $sheet_url'"
 fi
 echo "ok   / redirects mobile visitors to the spreadsheet"
 
