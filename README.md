@@ -18,6 +18,15 @@ Requires PHP. There is nothing to install — the page is a single `index.php`.
 php -S localhost:8000
 ```
 
+## Production image
+
+Production runs the `Dockerfile`: php-fpm behind nginx on port 80, serving
+`index.php` and `favicon.ico`. To build and check it locally:
+
+```
+scripts/docker-smoke-test.sh
+```
+
 ## Tests
 
 ```
